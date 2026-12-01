@@ -4439,7 +4439,7 @@ mklostfnd:
 	jmp	mkdirentry
 .mklostfnd_match:
 	mov	cl, [es:di + 11]
-	and	cl, 10h
+	and	cl, 18h
 	cmp	cl, 10h
 	jne	.ret
 	push	di
@@ -4690,8 +4690,6 @@ mkdirentry:
 ;	Allocates and initializes a directory cluster
 ;	es = buffer, si = 0 chunk initializer argument
 ;	returns DX:AX = cluster
-;	Ordered writes: zeros from back to front to avoid causing damage if interrupted
-;	We need this due to an LKNL bug.
 initdircluster:
 	push	si
 	mov	dx, 0FFFh
@@ -4721,7 +4719,9 @@ initdircluster:
 	dec	cx
 	jz	.last
 	push	ax
-.next	add	ax, [sectsperchunk]	; Trick: cannot actaully overflow
+	push	dx
+.next	add	ax, [sectsperchunk]	; Looks like it can't overflow
+	adc	dx, 0			; but can if SSDFMT was not used
 	push	ax
 	push	dx
 	push	si
@@ -4734,9 +4734,10 @@ initdircluster:
 	pop	ax
 	dec	cx
 	jnz	.next
+	pop	dx
 	pop	ax
 .last	xor	di, di
-	mov	bx, ax
+	xchg	ax, dx		; mov bx, ax
 	mov	cx, dx
 	pop	dx		; Ugly. Ugly.
 	pop	ax		; Need to pass cluster in DX:AX to SI
