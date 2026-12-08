@@ -83,6 +83,9 @@ minicom/FIXCALL5.COM: minicom/fixcall5.asm
 minicom/GLOA20.COM: minicom/gloa20.asm
 	nasm -f bin -o minicom/GLOA20.COM minicom/gloa20.asm
 
+minicom/IDLEHLT.SYS: minicom/idlehlt.asm
+	nasm -f bin -o minicom/IDLEHLT.SYS minicom/idlehlt.asm
+
 minicom/LOADFIX2.COM: minicom/loadfix2.asm
 	nasm -f bin -o minicom/LOADFIX2.COM minicom/loadfix2.asm
 
